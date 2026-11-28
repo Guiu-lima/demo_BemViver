@@ -170,6 +170,11 @@ function montarAmbiente(caminhoBanco, porta, extra) {
     // Definidas (mesmo vazias) para que um .env local não vaze para os testes.
     ADMIN_EMAIL: '',
     ADMIN_PASSWORD: '',
+    // Idem para o assistente de saúde: nenhum teste fala com a API real do Gemini.
+    GEMINI_API_KEY: '',
+    GEMINI_API_URL: '',
+    GEMINI_MODEL: '',
+    GEMINI_MODEL_RESERVA: '',
   }, extra)
   if (process.env.BV_COBERTURA_DIR) ambiente.NODE_V8_COVERAGE = process.env.BV_COBERTURA_DIR
   return ambiente

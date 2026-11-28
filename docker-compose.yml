@@ -1,0 +1,14 @@
+services:
+  bemviver:
+    build: .
+    container_name: bemviver
+    ports:
+      - "3000:3000"   # mantenha 3000: o front-end chama a API em localhost:3000
+    env_file:
+      - .env          # ADMIN_EMAIL, ADMIN_PASSWORD, GEMINI_API_KEY...
+    volumes:
+      - bemviver-dados:/data   # db.json persiste entre reinícios
+    restart: unless-stopped
+
+volumes:
+  bemviver-dados:

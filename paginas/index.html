@@ -9,6 +9,7 @@
     <title>BemViver — consultas sem complicação</title>
     <link rel="stylesheet" href="../estilos/styles.css" />
     <script src="../scripts/app.js?v=5" defer></script>
+    <script src="../scripts/assistente.js?v=1" defer></script>
   </head>
   <body>
     <svg class="biblioteca-icones" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
@@ -78,6 +79,7 @@
         <a href="#inicio">Início</a>
         <a href="#buscar">Encontre um profissional</a>
         <a href="#como-funciona">Como funciona</a>
+        <a href="#assistente-painel" data-abrir-assistente>Assistente de saúde</a>
       </nav>
       <div class="acoes-cabecalho">
         <a class="link-area-profissional" href="./acesso.html">Acesso da equipe</a>
@@ -308,6 +310,32 @@
         <button type="button" class="botao-texto" id="cancelar-agendamento">Voltar e escolher outro horário</button>
       </form>
     </dialog>
+
+    <button type="button" class="assistente-abrir" id="assistente-abrir" aria-expanded="false" aria-controls="assistente-painel" data-abrir-assistente>
+      <svg class="assistente-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="currentColor"/><path d="M12 7.5v6M9 10.5h6" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
+      <span>Assistente de saúde</span>
+    </button>
+
+    <section class="assistente" id="assistente-painel" role="dialog" aria-modal="false" aria-labelledby="assistente-titulo" hidden>
+      <header class="assistente-cabecalho">
+        <div>
+          <h2 id="assistente-titulo">Assistente de saúde</h2>
+          <p class="assistente-subtitulo">Dúvidas sobre medicamentos e qual especialista procurar</p>
+        </div>
+        <div class="assistente-acoes">
+          <button type="button" class="botao-texto" id="assistente-nova">Nova conversa</button>
+          <button type="button" class="fechar-assistente" id="assistente-fechar" aria-label="Fechar assistente">×</button>
+        </div>
+      </header>
+      <p class="assistente-aviso"><strong>Informação geral, para maiores de 18 anos.</strong> Não é diagnóstico nem receita: não indico remédios nem doses. <strong>Não escreva dados pessoais</strong> — as perguntas são enviadas à API gratuita do Google Gemini, que pode usar o conteúdo para melhorar seus produtos e permitir revisão humana. Emergência? Ligue <strong>192</strong>.</p>
+      <div class="assistente-conversa" id="assistente-conversa" role="log" aria-live="polite" aria-relevant="additions"></div>
+      <div class="assistente-sugestoes" id="assistente-sugestoes" aria-label="Exemplos de perguntas"></div>
+      <form class="assistente-form" id="assistente-form">
+        <label class="visualmente-oculto" for="assistente-mensagem">Sua pergunta</label>
+        <textarea id="assistente-mensagem" name="mensagem" rows="2" maxlength="500" placeholder="Ex.: Para que serve a losartana?" required></textarea>
+        <button type="submit" class="botao botao-principal" id="assistente-enviar">Enviar</button>
+      </form>
+    </section>
 
   </body>
 </html>

@@ -87,6 +87,39 @@ Use o mesmo nome de host na página e na API: se o Live Server estiver em `http:
 
 As rotas administrativas e profissionais verificam sessão e papel no servidor. As mutações também exigem uma origem local permitida. Cookies são `HttpOnly` e `SameSite=Lax`; em `NODE_ENV=production` são marcados como `Secure`, o que exige HTTPS. Esta configuração CORS local não deve ser ampliada sem uma configuração de produção revisada.
 
+## Assistente de saúde (IA com Gemini)
+
+Um chat flutuante na página inicial (botão **Assistente de saúde**) que:
+
+- explica **para que serve** um medicamento citado pela pessoa, cuidados gerais e efeitos comuns de bula;
+- tira dúvidas gerais de saúde;
+- indica **qual especialidade procurar** para cada queixa e oferece o botão *Ver profissionais*, que já filtra a busca da página pelas especialidades do catálogo do BemViver.
+
+**Regras do assistente:** ele **não recomenda remédio**, dose, troca ou suspensão de tratamento, **não diagnostica** e sempre lembra que só médico ou farmacêutico pode indicar medicamentos. Toda resposta traz um aviso fixo escrito pelo servidor (não pelo modelo).
+
+### Como ativar (gratuito)
+
+1. Crie uma chave em <https://aistudio.google.com/apikey>.
+2. No `.env`, preencha `GEMINI_API_KEY=` com a chave e reinicie `npm run api`. No Render, cadastre a variável `GEMINI_API_KEY` no painel (o `render.yaml` só declara o nome, nunca o valor).
+3. Opcional: `GEMINI_MODEL` (padrão `gemini-3.5-flash-lite`), `GEMINI_MODEL_RESERVA` (usado se o principal estourar a cota ou falhar) e `ASSISTENTE_LIMITE` (perguntas por endereço a cada 10 minutos; padrão 15). Os modelos e cotas gratuitos mudam com frequência: confira em <https://aistudio.google.com/rate-limit>.
+
+Sem chave, o restante do site funciona normalmente; o assistente responde que ainda não foi configurado (e a triagem de emergência continua funcionando).
+
+### Camadas de segurança
+
+1. **Triagem local de emergência**, antes de qualquer IA: sinais como dor no peito, falta de ar, suspeita de AVC, convulsão, overdose ou pensamento de se machucar recebem de imediato SAMU 192 / Bombeiros 193 / Disque-Intoxicação 0800 722 6001 / CVV 188, sem chamar o Gemini.
+2. **Remoção de CPF, e-mail e telefone** do texto antes de enviá-lo ao Google.
+3. **Instrução de sistema restritiva** e resposta em JSON estruturado.
+4. **Especialidades filtradas pelo catálogo real**: nomes inventados pelo modelo são descartados.
+5. **A chave fica só no servidor**; nada da conversa é gravado em disco nem registrado em log (a conversa vive apenas na memória da aba).
+6. **Limite de uso por endereço** e tratamento amigável de cota esgotada (429), instabilidade (5xx) e tempo esgotado (20 s).
+
+### Atenção: privacidade e termos de uso
+
+- Na cota **gratuita**, os termos do Gemini API dizem que o Google pode usar o conteúdo enviado para melhorar seus produtos e que revisores humanos podem lê-lo, e orientam a **não enviar informações pessoais, sensíveis ou confidenciais**. Dados de saúde são dados pessoais sensíveis pela LGPD. A página avisa isso ao usuário, mas este recurso é adequado apenas para **demonstração, sem dados reais**.
+- Os termos (versão de out/2025 consultada) também restringem o uso dos serviços "para fornecer aconselhamento médico" e em aplicações voltadas a menores de 18 anos. Por isso o assistente é apenas informativo e a interface informa que é para maiores de 18. Releia os termos atuais antes de qualquer uso além de demonstração.
+- Para uso real, o caminho é um plano pago (que muda a política de dados), revisão jurídica/LGPD e validação clínica das respostas.
+
 ## Publicar uma prévia gratuita no Render
 
 O arquivo `render.yaml` configura um único serviço Node.js para servir a API e as páginas pela mesma URL. Para publicar:
@@ -107,6 +140,7 @@ O arquivo `render.yaml` configura um único serviço Node.js para servir a API e
 | `POST` | `/api/auth/sair` | Encerra a sessão atual. |
 | `POST` | `/api/auth/solicitacoes-profissionais` | Cria conta profissional pendente e solicita análise. |
 | `GET` | `/api/opcoes` | Lista especialidades e cidades presentes no banco. |
+| `POST` | `/api/assistente` | Assistente de saúde (Gemini). Corpo: `{ mensagem, historico? }`; devolve `resposta`, `especialidades`, `urgencia` e `aviso`. |
 | `GET` | `/api/profissionais` | Lista perfis; aceita `especialidade`, `cidade` e `modalidade` como filtros. |
 | `GET` | `/api/admin/painel` | Retorna indicadores, profissionais, solicitações e agendamentos; exige papel administrativo. |
 | `PATCH` | `/api/admin/solicitacoes-profissionais/:id` | Aprova ou rejeita solicitação pendente; exige papel administrativo. |
@@ -126,7 +160,7 @@ Agendamento-A3/
 ├── paginas/       Páginas HTML abertas pelo Live Server
 ├── estilos/       Arquivos CSS das páginas
 ├── scripts/       JavaScript do navegador e script auxiliar
-├── servidor/      API Express
+├── servidor/      API Express (server.js) e assistente de saúde (assistente.js)
 ├── dados/         Banco local JSON e municípios brasileiros
 ├── .env           Configurações privadas locais (não enviar ao Git)
 ├── .env.example   Modelo de configuração do administrador

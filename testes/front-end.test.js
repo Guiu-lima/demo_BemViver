@@ -15,7 +15,7 @@ const { RAIZ } = require('./ajudantes/servidor-de-teste')
 
 const ler = (...partes) => fs.readFileSync(path.join(RAIZ, ...partes), 'utf8')
 const paginas = fs.readdirSync(path.join(RAIZ, 'paginas')).filter((arquivo) => arquivo.endsWith('.html'))
-const scriptsDoNavegador = ['acesso.js', 'app.js', 'painel-admin.js', 'painel-medico.js']
+const scriptsDoNavegador = ['acesso.js', 'app.js', 'assistente.js', 'painel-admin.js', 'painel-medico.js']
 
 /** { 'acesso.js': ['acesso.html', 'cadastro-profissional.html'], ... } a partir das tags <script>. */
 function paginasPorScript() {

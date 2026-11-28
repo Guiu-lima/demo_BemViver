@@ -7,6 +7,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { readFile, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { responderAssistente } from './assistente.js'
 
 const diretorioServidor = dirname(fileURLToPath(import.meta.url))
 const diretorioProjeto = resolve(diretorioServidor, '..')
@@ -39,6 +40,15 @@ const limiteSolicitacoes = rateLimit({
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   message: { erro: 'Muitas solicitações deste endereço. Tente novamente mais tarde.' },
+})
+
+// A cota gratuita do Gemini é pequena e compartilhada por todos os visitantes: limite por endereço.
+const limiteAssistente = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  limit: Number(process.env.ASSISTENTE_LIMITE) || 15,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { erro: 'Muitas perguntas em pouco tempo. Aguarde alguns minutos e tente novamente.' },
 })
 
 function dataEmDias(diasAdiante) {
@@ -586,6 +596,22 @@ aplicativo.get('/api/opcoes', async (_requisicao, resposta, proximo) => {
   }
 })
 
+aplicativo.post('/api/assistente', limiteAssistente, async (requisicao, resposta, proximo) => {
+  try {
+    const banco = await lerBanco()
+    const catalogo = [...new Set(banco.profissionais.map((profissional) => profissional.especialidade))].sort()
+    resposta.json(await responderAssistente({ corpo: requisicao.body, catalogo }))
+  } catch (erro) {
+    if (erro.status) {
+      // Registra só o motivo técnico (sem o texto da conversa) para facilitar o diagnóstico.
+      if (erro.detalhe) console.error(`Assistente de saúde indisponível: ${erro.detalhe}`)
+      resposta.status(erro.status).json({ erro: erro.message })
+      return
+    }
+    proximo(erro)
+  }
+})
+
 aplicativo.get('/api/admin/painel', exigirPapel('administrador'), async (_requisicao, resposta, proximo) => {
   try {
     const banco = await lerBanco()
@@ -1074,7 +1100,7 @@ aplicativo.use((erro, _requisicao, resposta, _proximo) => {
 
 await prepararBanco()
 
-const enderecoEscuta = process.env.RENDER ? '0.0.0.0' : '127.0.0.1'
+const enderecoEscuta = process.env.HOST || (process.env.RENDER ? '0.0.0.0' : '127.0.0.1')
 
 aplicativo.listen(porta, enderecoEscuta, () => {
   console.log(`API de demonstração ativa em http://localhost:${porta}`)

@@ -1510,6 +1510,15 @@
       "status": "rejeitado",
       "profissionalId": null,
       "criadoEm": "2026-11-06T10:45:17.568Z"
+    },
+    {
+      "id": "a45f6a70-dfb0-4fdb-826c-4b62241c10c6",
+      "nome": "Administrador BemViver",
+      "email": "admin@bemviver.local",
+      "senhaHash": "$2b$12$0vsq5Jr9jepFyprzLWYHHOiCm3piZsjThEybfPh.GZ4WScrXz7pcq",
+      "papel": "administrador",
+      "status": "ativo",
+      "criadoEm": "2026-11-26T23:49:20.757Z"
     }
   ],
   "solicitacoesProfissionais": [
@@ -1583,95 +1592,11 @@
   ],
   "sessoes": [
     {
-      "id": "56ecbea4-0583-43f3-b69d-c309f237e7e1",
-      "usuarioId": "564a0a5e-bf23-4a8a-91ce-f65cec2fd464",
-      "tokenHash": "01a602f10e781e19ee3486ad00eaad11ea573940b43fafc6e83b0a3f8db4cfc3",
-      "criadoEm": "2026-11-06T09:38:46.375Z",
-      "expiraEm": "2026-11-06T17:38:46.375Z"
-    },
-    {
-      "id": "5f34a6d5-f90e-4dd6-b7bd-82cbe23cf8b6",
-      "usuarioId": "564a0a5e-bf23-4a8a-91ce-f65cec2fd464",
-      "tokenHash": "364118d2884447b7fd3620b8990fd3af4d52d303d2131a93961e9ccc1ac7945b",
-      "criadoEm": "2026-11-06T09:38:54.138Z",
-      "expiraEm": "2026-11-06T17:38:54.138Z"
-    },
-    {
-      "id": "35c905a5-1353-4c42-bd36-7e09a196dd54",
-      "usuarioId": "564a0a5e-bf23-4a8a-91ce-f65cec2fd464",
-      "tokenHash": "c90f26006eb79ae9fdb99983be925c797ecf62d18a782b129702f121c70e0c12",
-      "criadoEm": "2026-11-06T09:39:25.362Z",
-      "expiraEm": "2026-11-06T17:39:25.362Z"
-    },
-    {
-      "id": "4c27de68-4fb6-4279-bfd3-c7c01404424b",
-      "usuarioId": "530e6a94-8cf1-45bb-a3f2-170adf2fb536",
-      "tokenHash": "5b20f0a28246d1db7dcfc3e96a19ef37b8b4afab8643ea7a8e8df43cb732c312",
-      "criadoEm": "2026-11-06T10:33:46.081Z",
-      "expiraEm": "2026-11-06T18:33:46.081Z"
-    },
-    {
-      "id": "db07c663-f242-438b-8497-f27a2e56df71",
-      "usuarioId": "530e6a94-8cf1-45bb-a3f2-170adf2fb536",
-      "tokenHash": "34198d9e36817174ccde47c310757cde16006a18acf6197205df6f374a7963b5",
-      "criadoEm": "2026-11-06T10:33:52.879Z",
-      "expiraEm": "2026-11-06T18:33:52.879Z"
-    },
-    {
-      "id": "5312569a-ae65-47fa-8f63-4e5de5b1a211",
-      "usuarioId": "530e6a94-8cf1-45bb-a3f2-170adf2fb536",
-      "tokenHash": "b1b55801c61d88a3d1924e0d52dbd9db97bad91abaea855cddf533f9144e34ce",
-      "criadoEm": "2026-11-06T10:34:02.208Z",
-      "expiraEm": "2026-11-06T18:34:02.208Z"
-    },
-    {
-      "id": "64ec5473-2a8c-444f-8af7-072ccf181a31",
-      "usuarioId": "530e6a94-8cf1-45bb-a3f2-170adf2fb536",
-      "tokenHash": "597d8b76118464328ab99288e7d35e44e399a3a19db2438624e0ed6a7d82c4fd",
-      "criadoEm": "2026-11-06T10:34:18.712Z",
-      "expiraEm": "2026-11-06T18:34:18.712Z"
-    },
-    {
-      "id": "f882071d-8565-4280-b124-57725b438c5f",
-      "usuarioId": "530e6a94-8cf1-45bb-a3f2-170adf2fb536",
-      "tokenHash": "582db6781f354cdcff43afbe1e988c09b9d32389f5b64d90b9c393710414fca6",
-      "criadoEm": "2026-11-06T10:45:24.199Z",
-      "expiraEm": "2026-11-06T18:45:24.199Z"
-    },
-    {
-      "id": "2cd124b8-6262-4211-ba49-0991c385ba47",
-      "usuarioId": "530e6a94-8cf1-45bb-a3f2-170adf2fb536",
-      "tokenHash": "10988a39bc6e589b6671bbad3ac06430d1eb9a1e4e39c3bb24e269e0e8b9cdbd",
-      "criadoEm": "2026-11-06T10:47:14.557Z",
-      "expiraEm": "2026-11-06T18:47:14.557Z"
-    },
-    {
-      "id": "a42fa84b-a1f6-4e9e-88e8-18e4eb1d0e19",
-      "usuarioId": "530e6a94-8cf1-45bb-a3f2-170adf2fb536",
-      "tokenHash": "b574879ece7ba86bcb9de65950145a96761bf0c24d250825d3479424c5a7cc0a",
-      "criadoEm": "2026-11-06T10:58:10.132Z",
-      "expiraEm": "2026-11-06T18:58:10.132Z"
-    },
-    {
-      "id": "454c2556-8352-48f0-a3f1-dc7f2021faa7",
-      "usuarioId": "530e6a94-8cf1-45bb-a3f2-170adf2fb536",
-      "tokenHash": "2d0c072d9c114dc1b98a0485d12c041d1e9a9aade499e4c0ad3474c9b5bb96cb",
-      "criadoEm": "2026-11-06T10:58:43.966Z",
-      "expiraEm": "2026-11-06T18:58:43.966Z"
-    },
-    {
-      "id": "cf7acfa7-b4ed-43d4-9c4d-9cc2f3452b45",
-      "usuarioId": "530e6a94-8cf1-45bb-a3f2-170adf2fb536",
-      "tokenHash": "f2cd070caca859ebff740fefec4935a8257aa953540f2ee5a4a992d01d836e1d",
-      "criadoEm": "2026-11-06T10:58:48.527Z",
-      "expiraEm": "2026-11-06T18:58:48.527Z"
-    },
-    {
-      "id": "b5cea96b-0ccf-444d-8f45-b69d6bf8550b",
-      "usuarioId": "530e6a94-8cf1-45bb-a3f2-170adf2fb536",
-      "tokenHash": "313a3532e85a1a82309e8752a15f0ae4df767d06716e73b40c35f72b0cebd04f",
-      "criadoEm": "2026-11-06T10:58:53.631Z",
-      "expiraEm": "2026-11-06T18:58:53.631Z"
+      "id": "ea9b33e6-84b6-4c3d-9fbb-82502778899a",
+      "usuarioId": "a45f6a70-dfb0-4fdb-826c-4b62241c10c6",
+      "tokenHash": "6c9e340289c2ec247b4b7a67ccc6874911da8536b0ff1a02b0a6e901d9ca9785",
+      "criadoEm": "2026-11-27T00:18:52.114Z",
+      "expiraEm": "2026-11-27T08:18:52.114Z"
     }
   ],
   "versaoCatalogoDemonstracao": 3

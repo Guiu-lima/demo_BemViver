@@ -96,3 +96,13 @@ Quando um defeito for corrigido, o `test.failing` correspondente **falhará**: t
 npm test               # suíte completa
 npm run test:cobertura # suíte + cobertura do servidor (HTML em coverage/index.html)
 ```
+
+## Assistente de saúde (Gemini) — `testes/assistente.test.js`
+
+56 testes novos (suíte total: 291). Nenhum deles usa a internet: o servidor real é iniciado com `GEMINI_API_URL` apontando para um "Gemini falso" criado no próprio teste, que registra o que recebeu.
+
+**Cobertura:** validação de entrada (400); funcionamento sem chave (503, e emergência ainda atendida); triagem local de emergência e crise emocional (SAMU 192 / CVV 188) com checagem de que **o Gemini não é chamado**; casos que NÃO devem disparar a triagem ("tomei muito café", "quero matar o tempo"); chave enviada só no cabeçalho; remoção de CPF/e-mail/telefone antes de enviar ao Google (inclusive no histórico); instrução de segurança com o catálogo real; filtro de especialidades inventadas; saída fora do formato, bloqueio do provedor e "pensamento" do modelo; erros 429/5xx/403 sem vazar detalhes, chave ou texto da pergunta (resposta e log); modelo de reserva; limite de uso por endereço; chave ausente de `scripts/` e `paginas/`; avisos de privacidade presentes na página.
+
+**Verificação manual (Chromium/Playwright, desktop e celular):** abrir/fechar (botão, Esc, foco), exemplos, resposta com negrito/lista, botão "Ver profissionais" filtrando a busca, emergência destacada, "Nova conversa". Sem erros de JavaScript no console.
+
+**Limitações:** a chamada ao Gemini real não é automatizada (depende de chave e de cota) — validar uma vez com a sua chave; o esquema de resposta estruturada foi escrito conforme a documentação, mas só o provedor real confirma a aceitação. A triagem por expressões regulares é conservadora, não exaustiva: não substitui avaliação clínica.
