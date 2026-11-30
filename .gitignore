@@ -1,6 +1,8 @@
 node_modules/
 .env
-.env.*
-!.env.example
 *.tmp
 coverage/
+
+# Playwright
+e2e/resultados/
+e2e/relatorio/

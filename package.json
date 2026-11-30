@@ -10,7 +10,10 @@
     "criar-contas-demo": "node scripts/criar-contas-demo.js",
     "start": "node servidor/server.js",
     "test": "jest --runInBand",
-    "test:cobertura": "node testes/ajudantes/cobertura.cjs"
+    "test:cobertura": "node testes/ajudantes/cobertura.cjs",
+    "test:e2e": "playwright test -c playwright.config.cjs",
+    "test:e2e:ui": "playwright test -c playwright.config.cjs --ui",
+    "test:e2e:instalar": "playwright install chromium"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -20,11 +23,16 @@
     "express-rate-limit": "^8.7.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "jest": "^29.7.0",
     "supertest": "^7.3.2"
   },
   "jest": {
     "testEnvironment": "node",
-    "testTimeout": 30000
+    "testTimeout": 30000,
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/e2e/"
+    ]
   }
 }

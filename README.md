@@ -176,3 +176,14 @@ Agendamento-A3/
 4. Antes de lidar com dados verdadeiros, migrar do JSON para um banco apropriado e revisar autenticação, controle de acesso, criptografia, auditoria, retenção e adequação à LGPD com especialistas.
 5. Integrar uma fonte confiável para validar CRM, calendário de feriados e regras de prazo antes de oferecer prazos operacionais.
 6. Planejar uma futura sala de teleconsulta como módulo separado; o teste de equipamentos existente é apenas uma prévia local, sem conectar pacientes, gravar ou transmitir áudio/vídeo.
+
+## Testes E2E (navegador)
+
+Além do Jest (`npm test`), há testes de ponta a ponta com Playwright que exercitam todas as telas em um
+Chromium real. Veja `e2e/RELATORIO-E2E.md`.
+
+```bash
+npm install
+npm run test:e2e:instalar   # uma vez
+npm run test:e2e
+```

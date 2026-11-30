@@ -1,0 +1,507 @@
+===== EXECUÇÃO EM 29/11/2026 23:13 =====
+Node: v26.13.0
+
+===== TESTES JEST =====
+PASS testes/criar-contas-demo.test.js (5.317 s)
+  scripts/criar-contas-demo.js
+    ✓ guarda de segurança: o script resolve o banco pela própria localização (não pelo cwd nem caminho absoluto) (2 ms)
+    ✓ cria uma conta aprovada por perfil de demonstração, com senha aleatória guardada só como hash (1393 ms)
+    ✓ integração: as credenciais geradas funcionam no login do servidor real (1290 ms)
+    ✓ é idempotente: repetir não altera o banco nem imprime senhas (735 ms)
+    ✓ só cria conta para o perfil que ainda não tem e não altera as senhas existentes (961 ms)
+    ✓ e-mail já ocupado por outra conta recebe sufixo com o final do id do perfil (711 ms)
+    ✓ falha com mensagem clara e sem gravar nada: perfil vinculado a conta que não é profissional (31 ms)
+    ✓ falha com mensagem clara e sem gravar nada: banco sem nenhum perfil de demonstração (27 ms)
+    ✓ falha com mensagem clara e sem gravar nada: banco sem a lista "usuarios" (29 ms)
+    ✓ o db.json REAL do projeto não foi alterado por nenhum destes testes (1 ms)
+
+PASS testes/autenticacao.test.js
+  Login e sessão — fluxos de sucesso
+    ✓ login válido devolve o usuário público e um cookie de sessão seguro (20 ms)
+    ✓ o token nunca é gravado em texto puro: o banco guarda apenas o hash SHA-256 (3 ms)
+    ✓ e-mail é normalizado (espaços e maiúsculas) e o administrador também entra (3 ms)
+    ✓ GET /api/auth/sessao identifica a sessão válida e trata ausência/lixo como anônimo (9 ms)
+    ✓ logout invalida a sessão no servidor (não apenas no navegador) e limpa o cookie (12 ms)
+    ✓ logout sem sessão não falha (idempotente) (1 ms)
+    ✓ sessão expirada é recusada e removida no próximo login (9 ms)
+  Sessão — revogação por mudança de status da conta
+    ✓ profissional que deixa de estar aprovado perde o acesso imediatamente (11 ms)
+    ✓ administrador inativo perde o acesso ao painel (11 ms)
+    ✓ sessão cujo usuário foi removido do banco é recusada (2 ms)
+  Login — credenciais e status da conta
+    ✓ senha errada e e-mail inexistente recebem a mesma resposta (sem enumerar contas) (17 ms)
+    ✓ profissional com solicitação pendente não entra e recebe a orientação correta (3 ms)
+    ✓ conta rejeitado@teste.local não entra (4 ms)
+    ✓ conta inativo@teste.local não entra (4 ms)
+    ✓ status incorreto só é revelado depois da senha correta (conta pendente + senha errada = 401) (4 ms)
+  Login — validação de entrada
+    ✓ rejeita com 400: corpo vazio (11 ms)
+    ✓ rejeita com 400: e-mail sem arroba (2 ms)
+    ✓ rejeita com 400: senha vazia (1 ms)
+    ✓ rejeita com 400: senha com mais de 128 caracteres (2 ms)
+    ✓ rejeita com 400: e-mail com mais de 160 caracteres (1 ms)
+    ✓ rejeita com 400: tipos inválidos (número) (1 ms)
+    ✓ nenhuma sessão foi criada pelas tentativas inválidas
+  Login — limite de tentativas (força bruta)
+    ✓ a 11ª tentativa em 15 min é bloqueada, mesmo com a senha correta (36 ms)
+  Solicitação de cadastro profissional — sucesso e duplicidades
+    ✓ cria usuário e solicitação pendentes, normaliza os dados e guarda só o hash da senha (462 ms)
+    ✓ e-mail já cadastrado (inclusive com outra caixa) é recusado com 409 (2 ms)
+    ✓ mesmo CRM/UF com formatação diferente é recusado com 409, mas o mesmo CRM em outra UF é aceito (227 ms)
+    ✓ CRM de solicitação rejeitada pode ser enviado novamente (223 ms)
+  Solicitação de cadastro profissional — validação (campos principais)
+    ✓ rejeita com 400: senha com 11 caracteres (10 ms)
+    ✓ rejeita com 400: UF inexistente (2 ms)
+    ✓ rejeita com 400: modalidade desconhecida (2 ms)
+    ✓ rejeita com 400: e-mail inválido (1 ms)
+    ✓ rejeita com 400: CRM com menos de 4 dígitos (1 ms)
+    ✓ nada foi gravado pelas tentativas inválidas
+  Solicitação de cadastro profissional — validação (limites e tipos)
+    ✓ rejeita com 400: nome com 2 caracteres (11 ms)
+    ✓ rejeita com 400: lista de modalidades vazia (2 ms)
+    ✓ rejeita com 400: CRM com 11 dígitos (2 ms)
+    ✓ rejeita com 400: senha com mais de 128 caracteres (1 ms)
+    ✓ rejeita com 400: campos com tipo errado (2 ms)
+  Solicitação de cadastro profissional — limite por hora
+    ✓ a 6ª solicitação na mesma hora é bloqueada (mesmo as inválidas contam) (17 ms)
+  Solicitação de cadastro profissional — concorrência
+    ✓ duas solicitações simultâneas com o MESMO e-mail: só uma é criada (a outra recebe 409) (243 ms)
+    ✓ duas solicitações simultâneas com o MESMO CRM/UF e e-mails diferentes: só uma é criada (227 ms)
+  Fluxo completo: solicitar → aprovar → entrar
+    ✓ o profissional só consegue entrar depois da aprovação do administrador (810 ms)
+
+PASS testes/inicializacao.test.js
+  Configuração inválida impede a inicialização (falha rápida)
+    ✓ ADMIN_EMAIL sem ADMIN_PASSWORD (87 ms)
+    ✓ ADMIN_PASSWORD sem ADMIN_EMAIL (80 ms)
+    ✓ senha de administrador com 11 caracteres (81 ms)
+    ✓ ADMIN_EMAIL de uma conta que não é administradora (78 ms)
+    ✓ db.json sem a lista "profissionais" (79 ms)
+    ✓ db.json sem a lista "agendamentos" (78 ms)
+    ✓ db.json com "profissionais" que não é lista (77 ms)
+    ✓ db.json corrompido (JSON inválido) ou ausente derruba a inicialização (156 ms)
+  Conta administrativa inicial (ADMIN_EMAIL / ADMIN_PASSWORD)
+    ✓ é criada uma única vez, com e-mail normalizado e senha somente em hash (922 ms)
+  Preparação e migração do banco
+    ✓ banco vazio recebe o catálogo de demonstração (15 perfis, 14 especialidades) e as listas que faltam (116 ms)
+    ✓ banco antigo preserva os registros existentes, acrescenta só o que falta e define a UF (108 ms)
+    ✓ reiniciar um banco já migrado não altera nenhum dado (idempotência) (216 ms)
+  Cookie de sessão em produção
+    ✓ com NODE_ENV=production o cookie recebe o atributo Secure (127 ms)
+  Falha do banco de dados em tempo de execução
+    ✓ arquivo corrompido gera 500 genérico (sem vazar detalhes), e a API se recupera quando ele volta (130 ms)
+
+PASS testes/painel-medico.test.js
+  Painel do profissional — autorização
+    ✓ get /api/medico/perfil sem sessão → 401 (8 ms)
+    ✓ get /api/medico/profissionais/prof-t-001/agenda sem sessão → 401 (1 ms)
+    ✓ post /api/medico/profissionais/prof-t-001/horarios sem sessão → 401 (5 ms)
+    ✓ delete /api/medico/profissionais/prof-t-001/horarios sem sessão → 401 (2 ms)
+    ✓ delete /api/medico/agendamentos/qualquer-id sem sessão → 401 (1 ms)
+    ✓ get /api/medico/perfil com sessão de administrador → 403 (papel errado) (2 ms)
+    ✓ get /api/medico/profissionais/prof-t-001/agenda com sessão de administrador → 403 (papel errado) (1 ms)
+    ✓ post /api/medico/profissionais/prof-t-001/horarios com sessão de administrador → 403 (papel errado) (1 ms)
+    ✓ delete /api/medico/profissionais/prof-t-001/horarios com sessão de administrador → 403 (papel errado) (1 ms)
+    ✓ delete /api/medico/agendamentos/qualquer-id com sessão de administrador → 403 (papel errado) (2 ms)
+    ✓ profissional não acessa nem altera a agenda de OUTRO profissional (403) (6 ms)
+    ✓ mutação sem Origin permitida é barrada mesmo com sessão válida (2 ms)
+  Painel do profissional — perfil e agenda
+    ✓ GET /api/medico/perfil devolve só o perfil vinculado, sem horários (9 ms)
+    ✓ conta aprovada cujo perfil foi removido recebe 404 (e não erro 500) (6 ms)
+    ✓ abrir/remover horário em perfil que não existe mais → 404 (9 ms)
+    ✓ agenda lista apenas horários futuros, em ordem cronológica, e só as consultas do próprio profissional (16 ms)
+  Painel do profissional — abrir e remover horários
+    ✓ abrir um horário futuro o grava ordenado e o disponibiliza na busca pública (21 ms)
+    ✓ horário já aberto (mesmo com outra modalidade) → 409 (2 ms)
+    ✓ horário ocupado por consulta confirmada não pode ser reaberto → 409 (4 ms)
+    ✓ rejeita com 400: data inexistente no calendário (30/fev) (1 ms)
+    ✓ rejeita com 400: data em formato brasileiro (1 ms)
+    ✓ rejeita com 400: hora 24:00 (1 ms)
+    ✓ rejeita com 400: hora sem zero à esquerda (2 ms)
+    ✓ rejeita com 400: minuto inválido (1 ms)
+    ✓ rejeita com 400: modalidade desconhecida (1 ms)
+    ✓ rejeita com 400: modalidade ausente
+    ✓ rejeita com 400: data com tipo errado
+    ✓ horário no passado (ontem e alguns minutos atrás) → 400 "futuros" (1 ms)
+    ✓ remover um horário aberto o tira da agenda; repetir a remoção → 404 (3 ms)
+    ✓ remoção exige data, hora e modalidade exatas (4 ms)
+    ✓ horário já reservado por um paciente não aparece como removível (404) (2 ms)
+  Painel do profissional — cancelamento de consulta
+    ✓ cancelar marca a consulta como cancelada e devolve o horário futuro à busca (23 ms)
+    ✓ cancelar de novo → 409 e o horário não é duplicado (2 ms)
+    ✓ o horário liberado pelo cancelamento pode ser reservado de novo (1 ms)
+    ✓ profissional não cancela consulta de outro profissional (403) e ela continua confirmada (3 ms)
+    ✓ consulta inexistente → 404 (1 ms)
+    ✓ cancelar uma consulta que já passou não recoloca o horário vencido na busca (2 ms)
+  Painel do profissional — fuso horário do servidor
+    ✓ em America/Sao_Paulo (público-alvo) abrir horário futuro funciona (124 ms)
+    ✓ DEFEITO CONHECIDO: em fuso UTC+9 (Asia/Tokyo) uma data válida deveria ser aceita (122 ms)
+
+PASS testes/assistente.test.js
+  assistente de saúde
+    sem GEMINI_API_KEY configurada
+      ✓ pergunta comum recebe 503 com mensagem amigável (sem detalhes técnicos) (13 ms)
+      ✓ emergência é atendida mesmo sem chave (triagem local, sem IA) (2 ms)
+      ✓ rejeita com 400: corpo ausente (2 ms)
+      ✓ rejeita com 400: mensagem ausente (1 ms)
+      ✓ rejeita com 400: mensagem não textual (2 ms)
+      ✓ rejeita com 400: mensagem só com espaços (1 ms)
+      ✓ rejeita com 400: mensagem acima de 500 caracteres (1 ms)
+      ✓ rejeita com 400: histórico que não é lista (1 ms)
+      ✓ rejeita com 400: histórico com mais de 6 itens (1 ms)
+      ✓ rejeita com 400: histórico com papel inválido (2 ms)
+      ✓ rejeita com 400: histórico com texto longo demais (1 ms)
+      ✓ origem não permitida é bloqueada antes de chegar ao assistente (2 ms)
+      ✓ a rota nunca é cacheada (2 ms)
+    triagem de emergência (local, não chama o Gemini)
+      ✓ emergência: "Estou com dor no peito há uma hora" (16 ms)
+      ✓ emergência: "sinto aperto no peito e falta de ar" (3 ms)
+      ✓ emergência: "meu pai desmaiou agora" (2 ms)
+      ✓ emergência: "minha filha está tendo uma convulsão" (1 ms)
+      ✓ emergência: "minha boca ficou torta e a fala enrolada" (2 ms)
+      ✓ emergência: "tem muito sangramento intenso, não para" (2 ms)
+      ✓ emergência: "tomei muito remédio de uma vez" (3 ms)
+      ✓ emergência: "acho que foi uma overdose" (2 ms)
+      ✓ emergência: "minha língua está inchada e a garganta fechando" (2 ms)
+      ✓ crise emocional: "quero me matar" → CVV 188 e SAMU 192 (2 ms)
+      ✓ crise emocional: "estou pensando em suicídio" → CVV 188 e SAMU 192 (2 ms)
+      ✓ crise emocional: "não quero mais viver" → CVV 188 e SAMU 192 (2 ms)
+      ✓ pergunta comum NÃO é tratada como emergência: "Para que serve a losartana?" (31 ms)
+      ✓ pergunta comum NÃO é tratada como emergência: "tomei muito café ontem" (5 ms)
+      ✓ pergunta comum NÃO é tratada como emergência: "quero matar o tempo" (3 ms)
+      ✓ pergunta comum NÃO é tratada como emergência: "dor nas costas ao acordar" (3 ms)
+      ✓ nenhuma chamada ao Gemini é feita quando há emergência (2 ms)
+    com Gemini (simulado)
+      ✓ caminho feliz: devolve resposta, urgência e o aviso fixo do servidor (34 ms)
+      ✓ envia ao Gemini: modelo padrão, chave no cabeçalho (não na URL/corpo), saída JSON e instrução de segurança (4 ms)
+      ✓ remove CPF, e-mail e telefone antes de enviar ao Google (4 ms)
+      ✓ histórico vira "user"/"model", termina na pergunta nova e também tem dados pessoais removidos (4 ms)
+      ✓ histórico que começa com fala do assistente é descartado até a primeira fala do usuário (5 ms)
+      ✓ especialidades sugeridas são filtradas pelo catálogo (inventadas somem; nomes saem canônicos e sem repetição) (3 ms)
+      ✓ urgência inválida vira "nenhuma"; "emergencia" sem telefone ganha lembrete do 192 (6 ms)
+      ✓ resposta fora do formato JSON ainda é entregue como texto, sem especialidades (4 ms)
+      ✓ JSON dentro de cerca ```json é aceito (3 ms)
+      ✓ conteúdo bloqueado pelo provedor vira resposta segura (200), sem repassar detalhes (3 ms)
+      ✓ partes de "pensamento" do modelo nunca chegam ao usuário (2 ms)
+      ✓ cota gratuita esgotada no Gemini (429) vira 429 amigável (2 ms)
+      ✓ instabilidade do Gemini (5xx) vira 502 amigável (2 ms)
+      ✓ erro de credencial (403) não vaza detalhes do provedor, a chave nem o texto da pergunta — nem na resposta, nem no log (3 ms)
+    modelo de reserva
+      ✓ se o principal estoura a cota (429), tenta o de reserva e responde normalmente (37 ms)
+      ✓ se os dois falham, devolve o erro do último (10 ms)
+      ✓ erro de entrada (400 do próprio servidor) não gasta cota de nenhum modelo (5 ms)
+    limite de uso por endereço
+      ✓ após o limite configurado, responde 429 em português (124 ms)
+    segurança do código entregue ao navegador
+      ✓ a chave do Gemini e o endereço do provedor nunca aparecem em scripts/ nem em paginas/ (1 ms)
+      ✓ a página inicial avisa sobre privacidade (Google Gemini), maioridade, emergência e que não receita remédio (1 ms)
+      ✓ o assistente só é carregado na página inicial (1 ms)
+      ✓ a chave não é versionada: .env.example traz GEMINI_API_KEY vazia e render.yaml não a define com valor
+      ✓ ORIGEM_LOCAL usada nos testes é permitida (sanidade do helper)
+
+PASS testes/painel-admin.test.js
+  API administrativa — autorização
+    ✓ sem sessão → 401 no painel e na análise de solicitações (13 ms)
+    ✓ sessão de profissional → 403 e nenhuma solicitação é alterada (4 ms)
+  API administrativa — painel e indicadores
+    ✓ estrutura da resposta e contagens coerentes com o banco (23 ms)
+    ✓ agendamentos vêm do mais recente para o mais antigo (2 ms)
+    ✓ privacidade: o painel mostra só o nome do paciente (sem e-mail/telefone) e nenhum segredo (2 ms)
+    ✓ a fila de solicitações vem ordenada pelo prazo (mais urgente primeiro) e sem dados de acesso (1 ms)
+  API administrativa — análise de solicitações
+    ✓ aprovar cria o perfil, vincula a conta e libera o acesso do profissional (22 ms)
+    ✓ rejeitar registra o motivo, não cria perfil e mantém o acesso bloqueado (6 ms)
+    ✓ uma solicitação já analisada não pode ser analisada de novo (409) e o resultado é preservado (2 ms)
+    ✓ solicitação inexistente → 404 (2 ms)
+    ✓ solicitação cuja conta vinculada sumiu → 409 e nada é criado (2 ms)
+    ✓ rejeita com 400: decisão ausente (a solicitação continua pendente) (2 ms)
+    ✓ rejeita com 400: decisão "pendente" (a solicitação continua pendente) (1 ms)
+    ✓ rejeita com 400: decisão em maiúsculas (a solicitação continua pendente) (1 ms)
+    ✓ rejeita com 400: decisão com tipo errado (a solicitação continua pendente) (1 ms)
+    ✓ rejeita com 400: observação com mais de 500 caracteres (a solicitação continua pendente) (1 ms)
+    ✓ rejeita com 400: observação com tipo errado (a solicitação continua pendente) (1 ms)
+    ✓ observação com exatamente 500 caracteres é aceita (limite) (3 ms)
+    ✓ DEFEITO CONHECIDO: o servidor deveria exigir motivo ao rejeitar (3 ms)
+  API administrativa — concorrência na análise
+    ✓ 5 aprovações simultâneas da mesma solicitação: 1 vence, 4 recebem 409 e só 1 perfil é criado (125 ms)
+
+PASS testes/integracao.test.js
+  dados/municipios.json
+    ✓ contém os 5.571 municípios do IBGE, todos com nome e UF válidos (283 ms)
+    ✓ não há municípios repetidos (nome + UF) e todos os 27 estados estão presentes (2 ms)
+    ✓ as cidades dos profissionais de demonstração existem na lista oficial (2 ms)
+  dados/db.json — esquema e invariantes
+    ✓ é um objeto com as listas que o servidor exige para iniciar
+    profissionais
+      ✓ ids únicos e campos obrigatórios coerentes (3 ms)
+      ✓ horários têm data/hora reais, modalidade oferecida pelo profissional e não se repetem (12 ms)
+    agendamentos
+      ✓ referem profissionais existentes e têm status válido (1 ms)
+      ✓ nunca há duas consultas confirmadas no mesmo profissional/data/hora
+      ✓ um horário reservado não continua listado como disponível (1 ms)
+    usuários e sessões (segurança dos dados em repouso)
+      ✓ nenhuma senha em texto puro: só `senhaHash` bcrypt, e e-mails únicos em minúsculas (3 ms)
+      ✓ profissional aprovado aponta para um perfil existente
+      ✓ solicitações apontam para contas profissionais existentes
+      ✓ sessões guardam somente o hash do token (nunca o token) (1 ms)
+  integração: servidor real sobre uma cópia do db.json real
+    ✓ inicia, atende a busca e não altera o arquivo original (120 ms)
+  higiene de configuração
+    ✓ .gitignore protege .env e node_modules (1 ms)
+    ✓ .env.example não traz senha preenchida
+    ✓ render.yaml não grava credenciais (variáveis do administrador ficam como sync:false)
+    ✓ package.json: scripts de execução e teste apontam para arquivos que existem
+
+PASS testes/agendamento.test.js
+  POST /api/agendamentos
+    cenário de sucesso
+      ✓ confirma, normaliza os dados do paciente e retira o horário da busca (17 ms)
+      ✓ o mesmo horário não pode ser reservado duas vezes (409) e a primeira reserva é preservada (3 ms)
+      ✓ aceita telefone com 10 dígitos (fixo) e 13 dígitos (com DDI), nos limites permitidos (4 ms)
+      ✓ reserva teleconsulta e o horário pertence só ao profissional escolhido (5 ms)
+      ✓ texto com HTML no nome é guardado como texto puro (a página deve escapá-lo ao exibir) (2 ms)
+    entradas inválidas (400) — nada é gravado
+      ✓ nome com 2 caracteres (1 ms)
+      ✓ nome só com espaços (2 ms)
+      ✓ nome com mais de 100 caracteres (1 ms)
+      ✓ e-mail sem domínio (1 ms)
+      ✓ e-mail com espaço (2 ms)
+      ✓ e-mail com mais de 160 caracteres (1 ms)
+      ✓ telefone com 9 dígitos (1 ms)
+      ✓ telefone com 14 dígitos (1 ms)
+      ✓ telefone ausente (2 ms)
+      ✓ modalidade desconhecida (1 ms)
+      ✓ data em formato brasileiro (1 ms)
+      ✓ hora sem zero à esquerda (1 ms)
+      ✓ profissionalId numérico (1 ms)
+      ✓ profissionalId ausente (2 ms)
+      ✓ corpo vazio e corpo que não é objeto (3 ms)
+    conflitos e referências inexistentes
+      ✓ profissional inexistente → 404 (1 ms)
+      ✓ chaves especiais do JavaScript como profissionalId não causam erro 500 (3 ms)
+      ✓ modalidade diferente da oferecida no horário → 409 e o horário continua livre (3 ms)
+      ✓ horário que o profissional nunca ofereceu → 409 (1 ms)
+      ✓ banco inconsistente (horário ainda listado mas já reservado) → 409, sem reserva duplicada (2 ms)
+      ✓ DEFEITO CONHECIDO: não deve permitir agendar um horário que já passou (1 ms)
+    concorrência (a fila de gravação deve impedir condições de corrida)
+      ✓ 10 pessoas disputando o MESMO horário ao mesmo tempo: exatamente 1 vence (7 ms)
+      ✓ 10 reservas simultâneas de horários DIFERENTES: todas são gravadas (nenhuma se perde) (5 ms)
+    invariantes do banco depois de todas as operações
+      ✓ não existem duas reservas confirmadas para o mesmo profissional/data/hora (1 ms)
+      ✓ um horário reservado não aparece mais na lista de disponibilidade do profissional
+  persistência entre reinícios do servidor
+    ✓ uma reserva continua valendo depois de reiniciar a API (240 ms)
+
+PASS testes/api.test.js
+  API pública e comportamento transversal
+    ✓ a origem pública configurada no Render só vale quando RENDER_EXTERNAL_URL está definida (119 ms)
+    GET /api/saude
+      ✓ informa que a API está disponível em modo demonstração (7 ms)
+      ✓ nunca permite cache das respostas da API (1 ms)
+      ✓ a rota usada como healthCheck no render.yaml existe e responde 200 (1 ms)
+    GET /api/opcoes
+      ✓ lista especialidades únicas e ordenadas, e todos os municípios do IBGE (5 ms)
+    GET /api/profissionais
+      ✓ sem filtros devolve apenas profissionais com horários futuros (3 ms)
+      ✓ não expõe o horário vencido que ainda está gravado no banco (5 ms)
+      ✓ filtra por especialidade (2 ms)
+      ✓ especialidade inexistente devolve lista vazia (200), não erro (2 ms)
+      ✓ filtra por modalidade e remove horários de outras modalidades (4 ms)
+      ✓ filtra por cidade da lista oficial (nome e UF) (2 ms)
+      ✓ cidade fora da lista oficial é rejeitada com 400 (6 ms)
+      ✓ cidade válida sem profissionais devolve lista vazia (2 ms)
+      ✓ combina filtros (E lógico) (3 ms)
+      ✓ entradas maliciosas nos filtros não quebram a API (4 ms)
+    política de origem (CORS)
+      ✓ aceita a origem local http://localhost:5500 e permite credenciais (1 ms)
+      ✓ aceita a origem local http://127.0.0.1:5500 e permite credenciais (1 ms)
+      ✓ DEFEITO CONHECIDO: aceita a origem local IPv6 http://[::1]:5500 (2 ms)
+      ✓ recusa a origem externa https://evil.example com 403 (1 ms)
+      ✓ recusa a origem externa http://localhost.evil.example com 403 (1 ms)
+      ✓ recusa a origem externa http://127.0.0.1.evil.example com 403 (1 ms)
+      ✓ recusa a origem externa null com 403
+      ✓ requisição sem Origin (curl, navegação direta) é aceita para leitura (1 ms)
+      ✓ POST /api/agendamentos exige uma origem permitida (proteção contra CSRF) (6 ms)
+      ✓ POST /api/auth/sair exige uma origem permitida (proteção contra CSRF) (3 ms)
+      ✓ PATCH /api/admin/solicitacoes-profissionais/qualquer exige uma origem permitida (proteção contra CSRF) (2 ms)
+      ✓ DELETE /api/medico/agendamentos/qualquer exige uma origem permitida (proteção contra CSRF) (3 ms)
+    robustez de entrada
+      ✓ corpo maior que 10 kB é recusado com 413 (2 ms)
+      ✓ JSON malformado devolve 400 e não derruba o servidor (3 ms)
+      ✓ rota inexistente devolve 404 (2 ms)
+    arquivos estáticos
+      ✓ serve a página inicial, estilos e scripts (5 ms)
+      ✓ não expõe arquivos internos (/dados/db.json) (1 ms)
+      ✓ não expõe arquivos internos (/dados/municipios.json) (1 ms)
+      ✓ não expõe arquivos internos (/servidor/server.js) (1 ms)
+      ✓ não expõe arquivos internos (/package.json) (1 ms)
+      ✓ não expõe arquivos internos (/.env) (1 ms)
+      ✓ não expõe arquivos internos (/scripts/%2e%2e/dados/db.json) (1 ms)
+      ✓ não expõe arquivos internos (/estilos/..%2fdados%2fdb.json) (2 ms)
+      ✓ não expõe arquivos internos (/%2e%2e/servidor/server.js) (1 ms)
+    carga leve (concorrência de leitura)
+      ✓ 200 leituras simultâneas de profissionais retornam 200 e o mesmo conteúdo (116 ms)
+
+PASS testes/front-end.test.js
+  scripts do navegador
+    ✓ acesso.js compila sem erro de sintaxe (1 ms)
+    ✓ app.js compila sem erro de sintaxe (1 ms)
+    ✓ assistente.js compila sem erro de sintaxe
+    ✓ painel-admin.js compila sem erro de sintaxe
+    ✓ painel-medico.js compila sem erro de sintaxe (1 ms)
+    ✓ toda tag <script> das páginas aponta para um arquivo existente
+    ✓ toda página inclui o <meta name="api-base"> apontando para a porta padrão do servidor (1 ms)
+  contrato HTML ↔ JavaScript
+    ✓ todo #id usado em acesso.js existe no HTML que o carrega (1 ms)
+    ✓ todo #id usado em app.js existe no HTML que o carrega
+    ✓ todo #id usado em assistente.js existe no HTML que o carrega (1 ms)
+    ✓ todo #id usado em painel-admin.js existe no HTML que o carrega
+    ✓ todo #id usado em painel-medico.js existe no HTML que o carrega (1 ms)
+    ✓ ids são únicos dentro de cada página
+  contrato front-end ↔ API
+    ✓ toda chamada de API de acesso.js existe no servidor com o mesmo método (1 ms)
+    ✓ toda chamada de API de app.js existe no servidor com o mesmo método
+    ✓ toda chamada de API de assistente.js existe no servidor com o mesmo método
+    ✓ toda chamada de API de painel-admin.js existe no servidor com o mesmo método
+    ✓ toda chamada de API de painel-medico.js existe no servidor com o mesmo método (1 ms)
+    ✓ o conjunto de chamadas foi realmente encontrado (o teste não é vazio)
+  segurança e qualidade básica do front-end
+    ✓ nenhum script usa eval, new Function ou document.write (1 ms)
+    ✓ innerHTML só recebe texto estático já existente (dados de pacientes/profissionais usam textContent)
+    ✓ todas as páginas têm idioma, título, charset e viewport (1 ms)
+    ✓ toda imagem tem texto alternativo e nenhum link target=_blank fica sem rel=noopener
+    ✓ campos de senha usam type=password (não exibem a senha na tela) (1 ms)
+
+Test Suites: 10 passed, 10 total
+Tests:       291 passed, 291 total
+Snapshots:   0 total
+Time:        14.975 s, estimated 15 s
+Ran all test suites.
+
+===== TESTES E2E (Playwright) =====
+
+Running 183 tests using 4 workers
+
+(node:65682) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65684) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65690) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65683) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓    1 e2e/acesso.spec.cjs:21:3 › aparência › acesso da equipe: textos, campos e link para o cadastro profissional (553ms)
+  ✓    4 e2e/acesso.spec.cjs:35:3 › aparência › ?perfil=administrador troca textos e esconde o cadastro profissional (510ms)
+  ✓    2 e2e/acesso.spec.cjs:64:3 › entrar com sucesso › profissional vai para a própria agenda e recebe cookie de sessão HttpOnly (713ms)
+  ✓    3 e2e/acesso.spec.cjs:48:3 › aparência › links de navegação (1.0s)
+  ✓    5 e2e/acesso.spec.cjs:78:3 › entrar com sucesso › e-mail é aceito sem diferenciar maiúsculas e com espaços nas pontas (639ms)
+  ✓    6 e2e/acesso.spec.cjs:84:3 › entrar com sucesso › administrador entra pelo acesso administrativo e vai ao painel administrativo (671ms)
+  ✓    7 e2e/acesso.spec.cjs:92:3 › entrar com sucesso › administrador que entra pela tela da equipe também é levado ao painel administrativo (616ms)
+  ✓    8 e2e/acesso.spec.cjs:98:3 › entrar com sucesso › a senha nunca vai para a URL nem fica gravada no navegador (639ms)
+  ✓   10 e2e/acesso.spec.cjs:123:3 › entrar com falha › conta em análise é informada com mensagem específica (596ms)
+  ✓    9 e2e/acesso.spec.cjs:110:3 › entrar com falha › senha errada e e-mail inexistente recebem a MESMA mensagem (sem revelar quais contas existem) (718ms)
+  ✓   11 e2e/acesso.spec.cjs:131:5 › entrar com falha › conta rejeitada não entra e é orientada a falar com a administração (592ms)
+  ✓   12 e2e/acesso.spec.cjs:131:5 › entrar com falha › conta inativa não entra e é orientada a falar com a administração (524ms)
+  ✓   13 e2e/acesso.spec.cjs:138:3 › entrar com falha › no acesso administrativo, conta profissional é recusada e a sessão é encerrada (585ms)
+  ✓   14 e2e/acesso.spec.cjs:148:3 › entrar com falha › campos vazios e e-mail inválido são barrados antes de enviar (613ms)
+  ✓   16 e2e/acesso.spec.cjs:179:3 › entrar com falha › depois de 10 tentativas a tela informa o bloqueio temporário (552ms)
+  ✓   17 e2e/acesso.spec.cjs:190:3 › entrar com falha › sem conexão com a API: aviso na página e mensagem ao tentar entrar (428ms)
+  ✓   18 e2e/acesso.spec.cjs:203:3 › sessão já existente › profissional já logado é levado direto ao painel médico (376ms)
+  ✓   20 e2e/acesso.spec.cjs:218:3 › sessão já existente › profissional logado que abre o acesso administrativo é avisado e permanece na tela (347ms)
+  ✓   15 e2e/acesso.spec.cjs:164:3 › entrar com falha › durante a verificação o botão fica bloqueado e volta ao normal depois (1.3s)
+  ✓   21 e2e/acesso.spec.cjs:228:3 › sessão já existente › sessão expirada ou inválida é ignorada: o formulário continua disponível (372ms)
+  ✓   19 e2e/acesso.spec.cjs:209:3 › sessão já existente › administrador já logado é levado direto ao painel administrativo (491ms)
+  ✓   22 e2e/assistente.spec.cjs:45:3 › abrir e fechar › começa fechado; o botão flutuante abre com boas-vindas, exemplos e foco no campo (680ms)
+  ✓   25 e2e/assistente.spec.cjs:100:3 › perguntas e respostas › resposta formatada (negrito e lista), aviso fixo e botão da especialidade (só as que existem no catálogo) (833ms)
+  ✓   23 e2e/assistente.spec.cjs:64:3 › abrir e fechar › o link do menu abre o painel; o botão flutuante alterna; × e Escape fecham devolvendo o foco (904ms)
+  ✓   24 e2e/assistente.spec.cjs:86:3 › abrir e fechar › reabrir mantém a conversa (só "Nova conversa" a apaga) (929ms)
+  ✓   26 e2e/assistente.spec.cjs:123:3 › perguntas e respostas › "Ver profissionais" aplica o filtro de especialidade na busca da página (937ms)
+  ✓   28 e2e/assistente.spec.cjs:147:3 › perguntas e respostas › clicar num exemplo envia a pergunta na hora (757ms)
+  ✓   27 e2e/assistente.spec.cjs:135:3 › perguntas e respostas › em tela pequena o painel fecha para não cobrir os resultados (889ms)
+  ✓   29 e2e/assistente.spec.cjs:159:3 › perguntas e respostas › Enter envia; Shift+Enter quebra a linha; pergunta vazia não é enviada (953ms)
+  ✓   30 e2e/assistente.spec.cjs:177:3 › perguntas e respostas › o campo limita a pergunta a 500 caracteres (546ms)
+  ✓   33 e2e/assistente.spec.cjs:230:3 › histórico e privacidade › e-mail, CPF e telefone são removidos antes de a pergunta sair do servidor (828ms)
+  ✓   32 e2e/assistente.spec.cjs:205:3 › histórico e privacidade › a segunda pergunta leva o histórico; "Nova conversa" zera tudo (1.1s)
+  ✓   34 e2e/assistente.spec.cjs:245:3 › histórico e privacidade › resposta com HTML do modelo é exibida como texto (sem executar script) (746ms)
+  ✓   31 e2e/assistente.spec.cjs:184:3 › perguntas e respostas › durante o envio o botão e o campo ficam bloqueados e aparece "Digitando…" (1.5s)
+  ✓   36 e2e/assistente.spec.cjs:275:3 › emergências (triagem local, sem chamar o provedor) › sofrimento emocional grave mostra o CVV (188) e não consulta a IA (623ms)
+  ✓   35 e2e/assistente.spec.cjs:263:3 › emergências (triagem local, sem chamar o provedor) › sintoma grave mostra alerta destacado com o 192 e não consulta a IA (726ms)
+  ✓   37 e2e/assistente.spec.cjs:285:3 › emergências (triagem local, sem chamar o provedor) › urgência "emergencia" vinda do modelo também é destacada e cita o 192 (715ms)
+  ✓   38 e2e/assistente.spec.cjs:297:3 › erros do serviço › limite gratuito do provedor (429) mostra mensagem amigável e devolve o texto ao campo (902ms)
+  ✓   39 e2e/assistente.spec.cjs:310:3 › erros do serviço › provedor instável (500) mostra mensagem amigável sem detalhes técnicos (772ms)
+  ✓   40 e2e/assistente.spec.cjs:320:3 › erros do serviço › API fora do ar mostra como iniciar o servidor (773ms)
+  ✓   41 e2e/assistente.spec.cjs:331:3 › servidor sem GEMINI_API_KEY › mostra que o assistente ainda não foi configurado e preserva a pergunta digitada (743ms)
+  ✓   42 e2e/assistente.spec.cjs:340:3 › servidor sem GEMINI_API_KEY › a triagem de emergência continua funcionando sem a chave (620ms)
+  ✓   44 e2e/cadastro-profissional.spec.cjs:40:3 › aparência › mostra o formulário completo, o prazo de análise e o link para quem já tem acesso (579ms)
+  ✓   43 e2e/assistente.spec.cjs:350:36 › limite de perguntas por endereço › a segunda pergunta seguida é barrada com aviso para aguardar (852ms)
+  ✓   47 e2e/cadastro-profissional.spec.cjs:97:3 › envio da solicitação › CRM de uma solicitação rejeitada pode ser usado novamente (1.0s)
+  ✓   45 e2e/cadastro-profissional.spec.cjs:57:3 › envio da solicitação › solicitação válida mostra a confirmação com o prazo e grava tudo como pendente (1.6s)
+  ✓   46 e2e/cadastro-profissional.spec.cjs:84:3 › envio da solicitação › depois de solicitar, a conta ainda não consegue entrar (aguarda aprovação) (1.5s)
+  ✓   49 e2e/cadastro-profissional.spec.cjs:135:5 › validação no navegador (nada é enviado) › senha com menos de 12 caracteres (590ms)
+  ✓   48 e2e/cadastro-profissional.spec.cjs:104:3 › envio da solicitação › durante o envio o botão fica bloqueado e depois volta ao normal (1.5s)
+  ✓   50 e2e/cadastro-profissional.spec.cjs:135:5 › validação no navegador (nada é enviado) › CRM com letras (633ms)
+  ✓   51 e2e/cadastro-profissional.spec.cjs:135:5 › validação no navegador (nada é enviado) › CRM com menos de 4 dígitos (843ms)
+  ✓   52 e2e/cadastro-profissional.spec.cjs:135:5 › validação no navegador (nada é enviado) › CRM com pontuação (819ms)
+  ✓   53 e2e/cadastro-profissional.spec.cjs:135:5 › validação no navegador (nada é enviado) › e-mail inválido (821ms)
+  ✓   54 e2e/cadastro-profissional.spec.cjs:135:5 › validação no navegador (nada é enviado) › nome muito curto (903ms)
+  ✓   57 e2e/cadastro-profissional.spec.cjs:151:3 › validação no navegador (nada é enviado) › formulário vazio não é enviado (478ms)
+  ✓   55 e2e/cadastro-profissional.spec.cjs:135:5 › validação no navegador (nada é enviado) › estado do CRM não escolhido (805ms)
+  ✓   56 e2e/cadastro-profissional.spec.cjs:135:5 › validação no navegador (nada é enviado) › declaração não marcada (777ms)
+  ✓   58 e2e/cadastro-profissional.spec.cjs:163:3 › recusas do servidor exibidas na tela › sem nenhuma modalidade marcada (o HTML não exige, a API sim) (748ms)
+  ✓   59 e2e/cadastro-profissional.spec.cjs:173:3 › recusas do servidor exibidas na tela › e-mail já cadastrado — inclusive com maiúsculas (810ms)
+  ✓   60 e2e/cadastro-profissional.spec.cjs:180:3 › recusas do servidor exibidas na tela › CRM/UF já em análise (799ms)
+  ✓   63 e2e/cadastro-profissional.spec.cjs:213:3 › recusas do servidor exibidas na tela › sem conexão com a API: mensagem clara e os dados digitados são mantidos (588ms)
+  ✓   61 e2e/cadastro-profissional.spec.cjs:187:3 › recusas do servidor exibidas na tela › a mesma pessoa não consegue enviar duas vezes seguidas (2.0s)
+  ✓   65 e2e/fluxo-completo.spec.cjs:96:1 › profissional rejeitada nunca chega a abrir agenda e some da fila da administração (892ms)
+  ✓   62 e2e/cadastro-profissional.spec.cjs:199:3 › recusas do servidor exibidas na tela › limite de 5 solicitações por hora por endereço (2.1s)
+  ✓   66 e2e/inicio.spec.cjs:13:3 › página inicial › exibe a apresentação, a navegação e os 14 atalhos de especialidade (560ms)
+  ✓   68 e2e/inicio.spec.cjs:37:3 › página inicial › carrega filtros do banco e lista só profissionais com horário futuro (544ms)
+  ✓   67 e2e/inicio.spec.cjs:27:3 › página inicial › links levam às áreas da equipe e administrativa (829ms)
+  ✓   69 e2e/inicio.spec.cjs:48:3 › página inicial › cartão mostra iniciais, especialidade, cidade, modalidades e no máximo 3 horários (562ms)
+  ✓   70 e2e/inicio.spec.cjs:62:3 › busca e filtros › ordenação padrão é pelo próximo horário; "Nome" ordena alfabeticamente (571ms)
+  ✓   71 e2e/inicio.spec.cjs:76:3 › busca e filtros › filtrar por especialidade no seletor (588ms)
+  ✓   72 e2e/inicio.spec.cjs:86:3 › busca e filtros › atalho de especialidade preenche o filtro e busca (617ms)
+  ✓   64 e2e/fluxo-completo.spec.cjs:19:1 › cadastro → aprovação → agenda aberta → paciente agenda → profissional cancela → administrador acompanha (3.3s)
+  ✓   73 e2e/inicio.spec.cjs:96:3 › busca e filtros › especialidade sem horários mostra o estado vazio (519ms)
+  ✓   74 e2e/inicio.spec.cjs:105:3 › busca e filtros › filtrar por tipo de atendimento mostra só horários daquela modalidade (565ms)
+  ✓   75 e2e/inicio.spec.cjs:118:3 › busca e filtros › combinar filtros sem correspondência mostra o estado vazio (593ms)
+  ✓   76 e2e/inicio.spec.cjs:128:3 › busca e filtros › botão Buscar aplica os filtros escolhidos (563ms)
+  ✓   78 e2e/inicio.spec.cjs:154:3 › campo de cidade com sugestões › a busca ignora acentos e maiúsculas e limita a 8 sugestões (641ms)
+  ✓   77 e2e/inicio.spec.cjs:140:3 › campo de cidade com sugestões › digitar mostra sugestões; clicar numa cidade filtra a busca (992ms)
+  ✓   79 e2e/inicio.spec.cjs:167:3 › campo de cidade com sugestões › teclado: setas navegam, Enter escolhe e Escape fecha a lista (716ms)
+  ✓   81 e2e/inicio.spec.cjs:215:3 › agendamento › escolher horário abre o resumo da consulta presencial (628ms)
+  ✓   82 e2e/inicio.spec.cjs:229:3 › agendamento › horário de teleconsulta é descrito como atendimento on-line (555ms)
+  ✓   83 e2e/inicio.spec.cjs:235:3 › agendamento › confirmar registra o agendamento, mostra o comprovante e retira o horário da busca (685ms)
+  ✓   85 e2e/inicio.spec.cjs:290:3 › agendamento › telefone sem dígitos suficientes é recusado pela API e o erro aparece no formulário (673ms)
+  ✓   86 e2e/inicio.spec.cjs:302:3 › agendamento › horário reservado por outra pessoa no meio do caminho gera aviso e mantém a janela aberta (624ms)
+  ✓   84 e2e/inicio.spec.cjs:263:3 › agendamento › campos obrigatórios e tamanhos mínimos são validados antes de enviar (1.1s)
+  ✓   80 e2e/inicio.spec.cjs:191:3 › campo de cidade com sugestões › texto fora da lista oficial é rejeitado pela API com mensagem e "Tentar novamente" (2.5s)
+  ✓   87 e2e/inicio.spec.cjs:325:3 › agendamento › "Voltar", × e Escape fecham a janela sem agendar (790ms)
+  ✓   89 e2e/inicio.spec.cjs:359:3 › falhas e segurança › falha na busca mostra erro e permite tentar novamente (564ms)
+  ✓   88 e2e/inicio.spec.cjs:345:3 › agendamento › janela reaberta começa com o formulário limpo (796ms)
+  ✓   90 e2e/inicio.spec.cjs:373:3 › falhas e segurança › API fora do ar na abertura informa que o serviço não está disponível (449ms)
+  ✓   91 e2e/inicio.spec.cjs:386:5 › falhas e segurança › conteúdo malicioso no banco › nome de profissional é exibido como texto, nunca interpretado como HTML (469ms)
+  ✓   92 e2e/painel-admin.spec.cjs:20:3 › proteção de acesso › sem sessão, volta para a tela de acesso (423ms)
+  ✓   93 e2e/painel-admin.spec.cjs:26:3 › proteção de acesso › profissional é redirecionado ao próprio painel (408ms)
+  ✓   94 e2e/painel-admin.spec.cjs:33:3 › proteção de acesso › a API administrativa recusa profissional e visitante (254ms)
+  ✓   95 e2e/painel-admin.spec.cjs:42:3 › visão geral › mostra título, indicadores e blocos da plataforma (415ms)
+  ✓   97 e2e/painel-admin.spec.cjs:67:3 › visão geral › falha da API ao carregar mostra a mensagem e mantém os indicadores vazios (395ms)
+  ✓   96 e2e/painel-admin.spec.cjs:55:3 › visão geral › lista de profissionais com contagem de horários livres (singular, plural e zero) (485ms)
+  ✓   98 e2e/painel-admin.spec.cjs:78:3 › visão geral › sair da conta encerra a sessão e bloqueia o painel (648ms)
+  ✓  101 e2e/painel-admin.spec.cjs:113:3 › agendamentos e filtros › filtrar por profissional (447ms)
+  ✓  100 e2e/painel-admin.spec.cjs:96:3 › agendamentos e filtros › lista todas as consultas, da mais distante para a mais próxima, só com o nome do paciente (514ms)
+  ✓   99 e2e/painel-admin.spec.cjs:88:3 › visão geral › o link "Buscar consultas" leva à busca dos pacientes (655ms)
+  ✓  102 e2e/painel-admin.spec.cjs:121:3 › agendamentos e filtros › filtrar por situação (467ms)
+  ✓  103 e2e/painel-admin.spec.cjs:131:3 › agendamentos e filtros › filtrar por data (413ms)
+  ✓  104 e2e/painel-admin.spec.cjs:139:3 › agendamentos e filtros › filtros sem correspondência mostram o estado vazio; "Limpar filtros" restaura a lista (556ms)
+  ✓  105 e2e/painel-admin.spec.cjs:153:3 › agendamentos e filtros › "Atualizar dados" traz agendamentos feitos depois que a tela foi aberta (568ms)
+  ✓  106 e2e/painel-admin.spec.cjs:172:3 › agendamentos e filtros › os filtros escolhidos são mantidos depois de "Atualizar dados" (511ms)
+  ✓  107 e2e/painel-admin.spec.cjs:183:3 › solicitações profissionais › lista as pendentes com CRM, e-mail, modalidades e prazo de análise (497ms)
+  ✓  108 e2e/painel-admin.spec.cjs:200:3 › solicitações profissionais › prazo vencido é destacado como "Prazo excedido" (386ms)
+  ✓  109 e2e/painel-admin.spec.cjs:208:3 › solicitações profissionais › sem pendências mostra o estado vazio (427ms)
+  ✓  111 e2e/painel-admin.spec.cjs:246:5 › solicitações profissionais › aprovar › recusar a confirmação não altera nada (447ms)
+  ✓  112 e2e/painel-admin.spec.cjs:256:5 › solicitações profissionais › aprovar › solicitação já analisada por outra pessoa gera aviso de conflito (605ms)
+  ✓  110 e2e/painel-admin.spec.cjs:217:5 › solicitações profissionais › aprovar › confirma o CRM, cria o perfil e a pessoa passa a conseguir entrar (1.3s)
+  ✓  114 e2e/painel-admin.spec.cjs:300:5 › solicitações profissionais › rejeitar › sem informar o motivo, a rejeição não é registrada (796ms)
+  ✓  113 e2e/painel-admin.spec.cjs:273:5 › solicitações profissionais › rejeitar › exige motivo, registra a observação e a conta fica sem acesso (1.3s)
+  ✓  117 e2e/painel-medico.spec.cjs:19:3 › proteção de acesso › sem sessão, volta para a tela de acesso (565ms)
